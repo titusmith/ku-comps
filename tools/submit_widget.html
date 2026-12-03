@@ -1,6 +1,7 @@
 <!-- Submit-a-posting button and form for the public site (added by tools/sync_site.py). -->
 <style id="kd-submit-style">
 .kd-fab{position:fixed;right:1.5rem;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));z-index:45;display:inline-flex;align-items:center;gap:.5rem;height:3.25rem;padding:0 1.25rem 0 1rem;border-radius:9999px;border:0;background:var(--secondary,#0049B8);color:var(--secondary-fg,#fff);font:600 .9375rem/1 var(--font,system-ui,sans-serif);box-shadow:0 10px 15px -3px rgba(0,0,0,.2),0 4px 6px -4px rgba(0,0,0,.15);cursor:pointer;transition:transform .15s}
+.kd-fab[hidden]{display:none}
 .kd-fab:hover{transform:scale(1.03)}.kd-fab:active{transform:scale(.97)}
 .kd-fab svg{width:1.25rem;height:1.25rem}
 @media (max-width:480px){.kd-fab span{display:none}.kd-fab{width:3.5rem;height:3.5rem;padding:0;justify-content:center}}
@@ -126,16 +127,13 @@ textarea.kd-in{min-height:5.5rem;resize:vertical}
     if (!body.link && !body.details) { err.textContent = "Add a link or a few details about the posting."; err.hidden = false; return; }
     if (body.link && !/^https?:\/\//i.test(body.link)) body.link = "https://" + body.link;
     btn.disabled = true; btn.textContent = "Sending…";
+    if (window.claude) { done(true); return; }
     fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || "");
         try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "submit/" + BOARD, title: "Submitted a posting", event: true }); } catch (e) {}
-        ov.querySelector(".kd-dlg").innerHTML =
-          '<div class="kd-head"><h2 id="kd-t">Submit a posting</h2><button type="button" class="kd-x" data-kd="close" aria-label="Close">' + svg("x") + "</button></div>" +
-          '<div class="kd-body kd-done">' + svg("check") + "<h3>Thanks, it's in!</h3><p>It'll be reviewed before it shows up on the board.</p></div>" +
-          '<div class="kd-foot"><span></span><button type="button" class="kd-btn" data-kd="close">Done</button></div>';
-        var d = ov.querySelector('.kd-foot [data-kd="close"]'); if (d) d.focus();
+        done(false);
       })
       .catch(function (e) {
         btn.disabled = false; btn.textContent = "Send for review";
@@ -144,8 +142,27 @@ textarea.kd-in{min-height:5.5rem;resize:vertical}
       });
   }
 
-  // Public site only: admins edit on claude.ai, where window.claude exists.
-  function start() { if (!window.claude) fab(); }
+  function done(preview) {
+        ov.querySelector(".kd-dlg").innerHTML =
+          '<div class="kd-head"><h2 id="kd-t">Submit a posting</h2><button type="button" class="kd-x" data-kd="close" aria-label="Close">' + svg("x") + "</button></div>" +
+          '<div class="kd-body kd-done">' + svg("check") + (preview ? "<h3>Preview only</h3><p>This is the student view inside Claude, so nothing was sent. On the public site, this sends the posting to your inbox for review.</p></div>" : "<h3>Thanks, it's in!</h3><p>It'll be reviewed before it shows up on the board.</p></div>") +
+          '<div class="kd-foot"><span></span><button type="button" class="kd-btn" data-kd="close">Done</button></div>';
+        var d = ov.querySelector('.kd-foot [data-kd="close"]'); if (d) d.focus();
+  }
+
+  // Shown to students, and to admins in student view. Hidden in editor view,
+  // which is the only time the board's own "+ Add" button exists.
+  function editorView() { return !!document.querySelector('[data-action="add"]'); }
+  function update() {
+    var ed = editorView(), b = document.getElementById("kd-fab");
+    if (!b && !ed) { fab(); b = document.getElementById("kd-fab"); }
+    if (b) b.hidden = ed;
+    if (ed && ov) close();
+  }
+  function start() {
+    update();
+    try { new MutationObserver(update).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>

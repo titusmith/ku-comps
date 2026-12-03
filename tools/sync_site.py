@@ -41,7 +41,7 @@ try:
 except (FileNotFoundError, ValueError):
     _cfg = {}
 endpoint = (_cfg.get("submit_endpoint") or "").strip()
-if endpoint.startswith("https://") and "kd-submit-script" not in page:
+if endpoint.startswith("https://") and "kd-fab" not in page:
     wpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "submit_widget.html")
     widget = (open(wpath, encoding="utf-8").read()
               .replace("{{BOARD}}", _cfg.get("board", "comps"))
