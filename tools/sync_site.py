@@ -16,6 +16,21 @@ PRIVATE = ("scout_notes", "proposed")
 src = sys.argv[1]
 out = sys.argv[2] if len(sys.argv) > 2 else "index.html"
 s = open(src, encoding="utf-8").read()
+
+# Some ways of saving the board wrap the page in a second page skeleton. Keep only
+# the board's own document: from its last <!doctype ...> before the data block to
+# the first </html> after its app script.
+_low = s.lower()
+_d = s.find('id="board-data"')
+if _d != -1:
+    _start = _low.rfind("<!doctype html", 0, _d)
+    if _start > 0:
+        s = s[_start:]
+        _low = s.lower()
+    _app = s.find('<script id="app">')
+    _end = _low.find("</html>", _app if _app != -1 else 0)
+    if _end != -1:
+        s = s[:_end + len("</html>")] + "\n"
 m = re.search(r'(<script type="application/json" id="board-data">)(.*?)(</script>)', s, re.S)
 if not m:
     sys.exit("board-data block not found; not syncing")
