@@ -55,6 +55,11 @@ a{color:inherit}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;padding-block:.75rem}
 .brand{display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:700;letter-spacing:-.025em;text-decoration:none}
 .brand .i{color:var(--primary)}
+.brand{min-width:0}
+.brand-home{display:flex;align-items:center;gap:.5rem;flex:none;color:var(--primary);text-decoration:none}
+.brand-home:hover span{text-decoration:underline;text-underline-offset:3px}
+.brand-page{color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:479px){.brand{font-size:1.0625rem}}
 main{width:100%;flex:1;padding-block:1.5rem 4rem}
 .stack>*+*{margin-top:1.5rem}
 .head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:1rem}
@@ -398,7 +403,7 @@ function areaDD(){
   return h+"</div>"}
 
 function shell(){
-  root.innerHTML='<header class="nav"><div class="wrapx nav-inner"><a class="brand" href="#" data-action="home">'+icon("trophy","i-lg")+"<span>KU Design Competitions and Events</span></a></div></header>"+
+  root.innerHTML='<header class="nav"><div class="wrapx nav-inner"><div class="brand"><a class="brand-home" href="https://kansas.design/" title="KU Design Resources home"><svg class="i i-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg><span>KU Design</span></a>'+"<span class='brand-page'>Competitions and Events</span></div></div></header>"+
    '<div id="adminbar"></div>'+
    '<main class="wrapx"><div class="stack"><div class="head" id="head"></div><div class="soonbar" id="soon" role="status"></div><div class="toolbar" id="toolbar"></div><div class="subbar" id="subbar"></div><div id="results" aria-live="polite"></div></div></main>'+
    '<footer><div class="wrapx foot-inner"><div class="foot-grid"><div><div class="foot-brand">'+icon("trophy","i-md")+"KU Design Competitions and Events</div><p>Student competitions, design conferences and portfolio events for KU design students. Every listing was confirmed running within the last two years; dates marked estimated follow last year's cycle, so check the official page before you plan around them.</p></div>"+
