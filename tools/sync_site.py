@@ -31,6 +31,24 @@ for l in d.get("listings", []):
 d["listings"] = live
 body = json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 page = s[:m.start(2)] + body + s[m.end(2):]
+
+# "Submit a posting" button and form (public copy only). Turned on by setting
+# submit_endpoint in tools/site_config.json.
+import os
+cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_config.json")
+try:
+    _cfg = json.load(open(cfg_path, encoding="utf-8"))
+except (FileNotFoundError, ValueError):
+    _cfg = {}
+endpoint = (_cfg.get("submit_endpoint") or "").strip()
+if endpoint.startswith("https://") and "kd-submit-script" not in page:
+    wpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "submit_widget.html")
+    widget = (open(wpath, encoding="utf-8").read()
+              .replace("{{BOARD}}", _cfg.get("board", "comps"))
+              .replace("{{ENDPOINT}}", endpoint)
+              .replace("{{EMAIL}}", _cfg.get("submit_email", "submit@kansas.design")))
+    i = page.rfind("</body>")
+    page = page[:i] + widget + "\n" + page[i:] if i != -1 else page + widget
 try:
     old = open(out, encoding="utf-8").read()
 except FileNotFoundError:

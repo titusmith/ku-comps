@@ -1,0 +1,151 @@
+<!-- Submit-a-posting button and form for the public site (added by tools/sync_site.py). -->
+<style id="kd-submit-style">
+.kd-fab{position:fixed;right:1.5rem;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));z-index:45;display:inline-flex;align-items:center;gap:.5rem;height:3.25rem;padding:0 1.25rem 0 1rem;border-radius:9999px;border:0;background:var(--secondary,#0049B8);color:var(--secondary-fg,#fff);font:600 .9375rem/1 var(--font,system-ui,sans-serif);box-shadow:0 10px 15px -3px rgba(0,0,0,.2),0 4px 6px -4px rgba(0,0,0,.15);cursor:pointer;transition:transform .15s}
+.kd-fab:hover{transform:scale(1.03)}.kd-fab:active{transform:scale(.97)}
+.kd-fab svg{width:1.25rem;height:1.25rem}
+@media (max-width:480px){.kd-fab span{display:none}.kd-fab{width:3.5rem;height:3.5rem;padding:0;justify-content:center}}
+#fab a.fab{display:none}
+.kd-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:var(--overlay,rgba(38,38,38,.6));padding:1rem}
+.kd-dlg{width:100%;max-width:34rem;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--fg,#262626);border-radius:var(--radius,.5rem);box-shadow:0 20px 25px -5px rgba(0,0,0,.25);font-family:var(--font,system-ui,sans-serif);font-size:.9375rem;line-height:1.5}
+.kd-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border,#E0E0E0)}
+.kd-head h2{margin:0;font-size:1.125rem;font-weight:700}
+.kd-x{border:0;background:transparent;color:inherit;cursor:pointer;padding:.25rem;border-radius:.375rem;display:inline-flex}
+.kd-x:hover{background:var(--muted,#F0F2F5)}
+.kd-body{padding:1rem 1.25rem;overflow-y:auto}
+.kd-mail{display:flex;gap:.625rem;align-items:flex-start;background:var(--accent,#E6EFFF);color:var(--accent-fg,#0049B8);border-radius:calc(var(--radius,.5rem) - 2px);padding:.75rem .875rem;font-size:.875rem;margin-bottom:1rem}
+.kd-mail svg{flex:none;width:1.125rem;height:1.125rem;margin-top:.1rem}
+.kd-mail a{color:inherit;font-weight:700}
+.kd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem .875rem}
+.kd-full{grid-column:1/-1}
+@media (max-width:520px){.kd-grid{grid-template-columns:1fr}}
+.kd-f label,.kd-legend{display:block;font-size:.8125rem;font-weight:600;margin-bottom:.3rem}
+.kd-f .kd-opt{font-weight:400;color:var(--muted-fg,#666)}
+.kd-in{width:100%;box-sizing:border-box;border:1px solid var(--border,#E0E0E0);background:var(--bg,#FAFAFA);color:inherit;border-radius:calc(var(--radius,.5rem) - 2px);padding:.5rem .7rem;font:inherit;font-size:.875rem;min-height:2.5rem}
+textarea.kd-in{min-height:5.5rem;resize:vertical}
+.kd-in:focus{outline:2px solid var(--ring,#0049B8);outline-offset:1px}
+.kd-kinds{display:flex;flex-wrap:wrap;gap:.375rem}
+.kd-kinds label{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--border,#E0E0E0);border-radius:9999px;padding:.3rem .8rem;font-size:.875rem;font-weight:500;cursor:pointer;margin:0}
+.kd-kinds input{accent-color:var(--secondary,#0049B8);margin:0}
+.kd-kinds label:has(input:checked){border-color:var(--secondary,#0049B8);background:var(--accent,#E6EFFF);color:var(--accent-fg,#0049B8)}
+.kd-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.kd-foot{display:flex;align-items:center;gap:.75rem;justify-content:space-between;flex-wrap:wrap;padding:.875rem 1.25rem;border-top:1px solid var(--border,#E0E0E0)}
+.kd-note{font-size:.75rem;color:var(--muted-fg,#666);margin:0;flex:1;min-width:12rem}
+.kd-btn{border:0;border-radius:calc(var(--radius,.5rem) - 2px);background:var(--primary,#0049B8);color:var(--primary-fg,#fff);font:600 .875rem/1 var(--font,system-ui,sans-serif);height:2.5rem;padding:0 1.1rem;cursor:pointer}
+.kd-btn:disabled{opacity:.6;cursor:default}
+.kd-err{background:var(--b-rose-bg,#FFE4E6);color:var(--b-rose-fg,#9F1239);border-radius:.375rem;padding:.5rem .75rem;font-size:.875rem;margin-top:.75rem}
+.kd-done{text-align:center;padding:1.5rem .5rem}
+.kd-done svg{width:2.5rem;height:2.5rem;color:var(--b-green-fg,#065F46)}
+.kd-done h3{margin:.5rem 0 .25rem;font-size:1.125rem}
+.kd-done p{margin:0;color:var(--muted-fg,#666);font-size:.875rem}
+@media (prefers-reduced-motion:reduce){.kd-fab{transition:none}}
+</style>
+<script id="kd-submit-script">
+(function () {
+  var BOARD = "{{BOARD}}", ENDPOINT = "{{ENDPOINT}}", EMAIL = "{{EMAIL}}";
+  var KINDS = BOARD === "comps" ? ["Competition", "Event", "Internship", "Job"] : ["Internship", "Job", "Competition", "Event"];
+  var ICON = {
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
+  };
+  function svg(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var lastFocus = null, ov = null;
+
+  function fab() {
+    if (document.getElementById("kd-fab")) return;
+    var b = document.createElement("button");
+    b.id = "kd-fab"; b.className = "kd-fab"; b.type = "button";
+    b.setAttribute("aria-label", "Submit a posting");
+    b.innerHTML = svg("plus") + "<span>Submit a posting</span>";
+    b.addEventListener("click", open);
+    document.body.appendChild(b);
+  }
+
+  function open() {
+    if (ov) return;
+    lastFocus = document.activeElement;
+    ov = document.createElement("div");
+    ov.className = "kd-ov";
+    ov.innerHTML =
+      '<div class="kd-dlg" role="dialog" aria-modal="true" aria-labelledby="kd-t">' +
+        '<div class="kd-head"><h2 id="kd-t">Submit a posting</h2><button type="button" class="kd-x" data-kd="close" aria-label="Close">' + svg("x") + "</button></div>" +
+        '<form class="kd-body" novalidate>' +
+          '<div class="kd-mail">' + svg("mail") + '<span>You can also email details to <a href="mailto:' + EMAIL + '">' + EMAIL + "</a>. Paste the posting, send a link or attach a PDF.</span></div>" +
+          '<div class="kd-grid">' +
+            '<div class="kd-f kd-full"><span class="kd-legend" id="kd-kind-l">What is it?</span><div class="kd-kinds" role="radiogroup" aria-labelledby="kd-kind-l">' +
+              KINDS.map(function (k, i) { return '<label><input type="radio" name="kind" value="' + k + '"' + (i === 0 ? " checked" : "") + ">" + k + "</label>"; }).join("") +
+            "</div></div>" +
+            '<div class="kd-f kd-full"><label for="kd-link">Link to the posting</label><input class="kd-in" id="kd-link" name="link" type="url" inputmode="url" placeholder="https://"></div>' +
+            '<div class="kd-f"><label for="kd-org">Company or organizer</label><input class="kd-in" id="kd-org" name="org" autocomplete="organization"></div>' +
+            '<div class="kd-f"><label for="kd-title">Role or name</label><input class="kd-in" id="kd-title" name="title"></div>' +
+            '<div class="kd-f"><label for="kd-deadline">Deadline <span class="kd-opt">(optional)</span></label><input class="kd-in" id="kd-deadline" name="deadline" type="date"></div>' +
+            '<div class="kd-f kd-full"><label for="kd-details">Details <span class="kd-opt">(pay, who it\'s for, anything else)</span></label><textarea class="kd-in" id="kd-details" name="details"></textarea></div>' +
+            '<div class="kd-f"><label for="kd-name">Your name <span class="kd-opt">(optional)</span></label><input class="kd-in" id="kd-name" name="name" autocomplete="name"></div>' +
+            '<div class="kd-f"><label for="kd-email">Your email <span class="kd-opt">(optional)</span></label><input class="kd-in" id="kd-email" name="email" type="email" autocomplete="email"></div>' +
+            '<div class="kd-hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+          "</div><div class=\"kd-err\" hidden></div>" +
+        "</form>" +
+        '<div class="kd-foot"><p class="kd-note">Every submission is reviewed before it\'s posted.</p><button type="button" class="kd-btn" data-kd="send">Send for review</button></div>' +
+      "</div>";
+    document.body.appendChild(ov);
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov || (e.target.closest && e.target.closest('[data-kd="close"]'))) close();
+      if (e.target.closest && e.target.closest('[data-kd="send"]')) send();
+    });
+    ov.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); send(); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () { var f = ov && ov.querySelector("#kd-link"); if (f) f.focus(); }, 0);
+  }
+
+  function onKey(e) {
+    if (!ov) return;
+    if (e.key === "Escape") { close(); return; }
+    if (e.key === "Tab") {
+      var els = ov.querySelectorAll('button, a[href], input:not([tabindex="-1"]), textarea');
+      if (!els.length) return;
+      var first = els[0], last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  function close() {
+    if (!ov) return;
+    ov.remove(); ov = null;
+    document.removeEventListener("keydown", onKey);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function send() {
+    var form = ov.querySelector("form"), err = ov.querySelector(".kd-err"), btn = ov.querySelector('[data-kd="send"]');
+    var fd = new FormData(form), body = { board: BOARD };
+    fd.forEach(function (v, k) { body[k] = String(v).trim(); });
+    err.hidden = true;
+    if (!body.link && !body.details) { err.textContent = "Add a link or a few details about the posting."; err.hidden = false; return; }
+    if (body.link && !/^https?:\/\//i.test(body.link)) body.link = "https://" + body.link;
+    btn.disabled = true; btn.textContent = "Sending…";
+    fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || "");
+        try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "submit/" + BOARD, title: "Submitted a posting", event: true }); } catch (e) {}
+        ov.querySelector(".kd-dlg").innerHTML =
+          '<div class="kd-head"><h2 id="kd-t">Submit a posting</h2><button type="button" class="kd-x" data-kd="close" aria-label="Close">' + svg("x") + "</button></div>" +
+          '<div class="kd-body kd-done">' + svg("check") + "<h3>Thanks, it's in!</h3><p>It'll be reviewed before it shows up on the board.</p></div>" +
+          '<div class="kd-foot"><span></span><button type="button" class="kd-btn" data-kd="close">Done</button></div>';
+        var d = ov.querySelector('.kd-foot [data-kd="close"]'); if (d) d.focus();
+      })
+      .catch(function (e) {
+        btn.disabled = false; btn.textContent = "Send for review";
+        err.innerHTML = esc(e && e.message ? e.message : "That didn't go through.") + ' You can email it to <a href="mailto:' + EMAIL + '">' + EMAIL + "</a> instead.";
+        err.hidden = false;
+      });
+  }
+
+  // Public site only: admins edit on claude.ai, where window.claude exists.
+  function start() { if (!window.claude) fab(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
