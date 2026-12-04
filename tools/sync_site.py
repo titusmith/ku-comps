@@ -19,7 +19,9 @@ s = open(src, encoding="utf-8").read()
 
 # Some ways of saving the board wrap the page in a second page skeleton. Keep only
 # the board's own document: from its last <!doctype ...> before the data block to
-# the first </html> after its app script.
+# the </html> that follows its app script.
+_app_m = re.search(r'<script id="app">.*?</script>', s, re.S)
+_app_src = _app_m.group(0) if _app_m else None
 _low = s.lower()
 _d = s.find('id="board-data"')
 if _d != -1:
@@ -27,8 +29,12 @@ if _d != -1:
     if _start > 0:
         s = s[_start:]
         _low = s.lower()
+    # The app script writes its own closing tags as "<\/script>" and contains a
+    # literal "</html>" in a string, so find where the script really ends (its
+    # first unescaped </script>) and only look for </html> after that.
     _app = s.find('<script id="app">')
-    _end = _low.find("</html>", _app if _app != -1 else 0)
+    _close = _low.find("</script>", _app) if _app != -1 else -1
+    _end = _low.find("</html>", _close) if _close != -1 else -1
     if _end != -1:
         s = s[:_end + len("</html>")] + "\n"
 m = re.search(r'(<script type="application/json" id="board-data">)(.*?)(</script>)', s, re.S)
@@ -64,6 +70,9 @@ if endpoint.startswith("https://") and "kd-fab" not in page:
               .replace("{{EMAIL}}", _cfg.get("submit_email", "submit@kansas.design")))
     i = page.rfind("</body>")
     page = page[:i] + widget + "\n" + page[i:] if i != -1 else page + widget
+# Safety check: never write a page whose app script was cut short.
+if _app_src and _app_src not in page:
+    sys.exit("app script would be truncated; not syncing")
 try:
     old = open(out, encoding="utf-8").read()
 except FileNotFoundError:
