@@ -70,6 +70,10 @@ if endpoint.startswith("https://") and "kd-fab" not in page:
               .replace("{{EMAIL}}", _cfg.get("submit_email", "submit@kansas.design")))
     i = page.rfind("</body>")
     page = page[:i] + widget + "\n" + page[i:] if i != -1 else page + widget
+# Shared kansas.design look: link the design-system stylesheet and drop the
+# page's inline copies of its tokens (see tools/shared_styles.py).
+from shared_styles import apply_shared_styles
+page = apply_shared_styles(page)
 # Safety check: never write a page whose app script was cut short.
 if _app_src and _app_src not in page:
     sys.exit("app script would be truncated; not syncing")

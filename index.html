@@ -1,45 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>KU Design Competitions and Events</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" href="https://kansas.design/ds/DMSans-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://kansas.design/ds/kansas-design.css">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>KU Design Competitions and Events</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style id="styles">
 /* Layout: mirrors KU Design Job Leads — nav bar, page head with tab toggle, toolbar of segmented filters, 3-column card grid / list, dark footer */
-:root{
-  --bg:#FAFAFA;--fg:#262626;--card:#FFFFFF;--muted:#F0F2F5;--muted-fg:#666666;
-  --border:#E0E0E0;--primary:#0049B8;--primary-fg:#FFFFFF;--secondary:#0049B8;--secondary-fg:#FFFFFF;
-  --accent:#E6EFFF;--accent-fg:#0049B8;--ring:#0049B8;--ku-gray:#333333;--overlay:rgba(38,38,38,.6);
-  --foot-fg:#BDBDBD;--foot-hi:#FFFFFF;--foot-dim:#8A8A8A;
-  --b-gd-bg:#FFEDD5;--b-gd-fg:#9A3412;--b-gd-bd:#FED7AA;
-  --b-ux-bg:#DBEAFE;--b-ux-fg:#1E40AF;--b-ux-bd:#BFDBFE;
-  --b-green-bg:#D1FAE5;--b-green-fg:#065F46;--b-green-bd:#A7F3D0;
-  --b-amber-bg:#FEF3C7;--b-amber-fg:#92400E;--b-amber-bd:#FDE68A;
-  --b-rose-bg:#FFE4E6;--b-rose-fg:#9F1239;--b-rose-bd:#FECDD3;
-  --b-violet-bg:#EDE9FE;--b-violet-fg:#5B21B6;--b-violet-bd:#DDD6FE;
-  --radius:.5rem;
-  --fee0:#BBF7D0;--fee1:#86EFAC;--fee2:#4ADE80;--fee3:#16A34A;--fee4:#14532D;--fee-fg:#166534;
-  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121212;--fg:#F2F2F2;--card:#1A1A1A;--muted:#262626;--muted-fg:#A6A6A6;
-  --border:#333333;--primary:#005CE6;--secondary:#005CE6;--accent:#1A3366;--accent-fg:#99C2FF;
-  --ring:#3D86F5;--ku-gray:#1F1F1F;--overlay:rgba(0,0,0,.7);
-  --b-gd-bg:#3B2410;--b-gd-fg:#FDBA74;--b-gd-bd:#5C3515;
-  --b-ux-bg:#172A4D;--b-ux-fg:#93C5FD;--b-ux-bd:#1E3A6E;
-  --b-green-bg:#0F2F24;--b-green-fg:#6EE7B7;--b-green-bd:#14463A;
-  --b-amber-bg:#35270B;--b-amber-fg:#FCD34D;--b-amber-bd:#4D3910;
-  --b-rose-bg:#3A1520;--b-rose-fg:#FDA4AF;--b-rose-bd:#5A1E2D;
-  --b-violet-bg:#2A1F4A;--b-violet-fg:#C4B5FD;--b-violet-bd:#3B2C66;
-  --fee0:#14532D;--fee1:#166534;--fee2:#15803D;--fee3:#22C55E;--fee4:#86EFAC;--fee-fg:#86EFAC;
+:root{--fee0:#BBF7D0;--fee1:#86EFAC;--fee2:#4ADE80;--fee3:#16A34A;--fee4:#14532D;--fee-fg:#166534;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fee0:#14532D;--fee1:#166534;--fee2:#15803D;--fee3:#22C55E;--fee4:#86EFAC;--fee-fg:#86EFAC;
   color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#121212;--fg:#F2F2F2;--card:#1A1A1A;--muted:#262626;--muted-fg:#A6A6A6;
-  --border:#333333;--primary:#005CE6;--secondary:#005CE6;--accent:#1A3366;--accent-fg:#99C2FF;
-  --ring:#3D86F5;--ku-gray:#1F1F1F;--overlay:rgba(0,0,0,.7);
-  --b-gd-bg:#3B2410;--b-gd-fg:#FDBA74;--b-gd-bd:#5C3515;
-  --b-ux-bg:#172A4D;--b-ux-fg:#93C5FD;--b-ux-bd:#1E3A6E;
-  --b-green-bg:#0F2F24;--b-green-fg:#6EE7B7;--b-green-bd:#14463A;
-  --b-amber-bg:#35270B;--b-amber-fg:#FCD34D;--b-amber-bd:#4D3910;
-  --b-rose-bg:#3A1520;--b-rose-fg:#FDA4AF;--b-rose-bd:#5A1E2D;
-  --b-violet-bg:#2A1F4A;--b-violet-fg:#C4B5FD;--b-violet-bd:#3B2C66;
-  --fee0:#14532D;--fee1:#166534;--fee2:#15803D;--fee3:#22C55E;--fee4:#86EFAC;--fee-fg:#86EFAC;
+:root[data-theme="dark"]{--fee0:#14532D;--fee1:#166534;--fee2:#15803D;--fee3:#22C55E;--fee4:#86EFAC;--fee-fg:#86EFAC;
   color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;border-color:var(--border)}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
